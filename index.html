@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mina Tycoon do Théo</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#ffc531;--terra:#2b1b17;--painel:#38251f;--linha:#5b4035;--creme:#fff1d6;--verde:#5fd068;--azul:#54c7f5;--verm:#ff6550}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a100d;color:var(--creme);font:700 16px Nunito,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1,h2,.num{font-family:"Lilita One",Impact,sans-serif;font-weight:400}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+#hud{position:fixed;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.cx{background:#2b1b17e0;border:2px solid var(--linha);border-radius:14px;padding:8px 14px}
+#grana{font-size:28px;color:var(--ouro);line-height:1}
+#renda{font-size:13px;color:var(--verde)}
+#prof{font-size:26px;line-height:1;text-align:right}
+#bioma{font-size:13px;text-align:right;opacity:.85}
+#barras{width:min(300px,34vw);display:grid;gap:6px;align-self:start}
+.barra{position:relative;height:20px;background:#130b09;border-radius:8px;overflow:hidden;font-size:12px}
+.barra i{position:absolute;inset:0;width:0;background:var(--verde)}
+.barra b{position:relative;display:block;text-align:center;line-height:20px;text-shadow:0 1px 2px #000,0 0 3px #000}
+#bbag i{background:#b9793d}
+#missao{position:fixed;left:12px;top:86px;max-width:270px;font-size:14px;pointer-events:none}
+#missao small{color:var(--ouro);display:block}
+#menu{position:fixed;right:12px;top:86px;display:grid;gap:8px}
+#menu button{min-width:128px;min-height:46px;text-align:left;background:var(--painel);border:2px solid var(--linha);border-radius:12px;padding:6px 12px}
+#menu button:hover{border-color:var(--ouro)}
+#menu button.brilha{border-color:var(--verde);background:#2f4a2c}
+#aviso{position:fixed;left:50%;top:24%;transform:translateX(-50%);font:400 24px "Lilita One",Impact,sans-serif;text-align:center;text-shadow:0 2px 0 #000,0 0 10px #000;opacity:0;transition:opacity .25s;pointer-events:none;width:90%}
+#toque{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:end;padding:0 16px;pointer-events:none}
+#pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,60px);gap:6px}
+#toque button{pointer-events:auto;background:#2b1b17c9;border:2px solid #ffffff55;border-radius:16px;font-size:26px;min-width:60px;min-height:60px}
+#toque button.on{background:var(--ouro);color:#000}
+@media (pointer:coarse){#toque{display:flex}}
+.tela{position:fixed;inset:0;background:#0d0705cc;display:grid;place-items:center;padding:12px;z-index:5}
+.jan{background:var(--terra);border:3px solid var(--linha);border-radius:20px;width:min(780px,100%);max-height:92vh;display:flex;flex-direction:column}
+.jan header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:2px solid var(--linha)}
+.jan h2{margin:0;font-size:26px;color:var(--ouro)}
+.x{background:var(--linha);border-radius:10px;width:44px;height:44px;font-size:20px}
+.corpo{overflow:auto;padding:14px;touch-action:pan-y;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.it{background:var(--painel);border-radius:14px;padding:12px;display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:start}
+.it .em{font-size:32px;grid-row:span 2}
+.it p{margin:2px 0 0;font-size:13.5px;font-weight:700;opacity:.85}
+.it button,.gr{grid-column:2;background:var(--ouro);color:#2b1700;border-radius:10px;min-height:42px;padding:6px 12px;font-weight:900;margin-top:4px}
+.it button:disabled{background:#5a463c;color:#c9b5a5;cursor:default}
+.larga{grid-column:1/-1}
+.gr{font-size:20px;min-height:54px;padding:8px 26px}
+.sec{background:var(--linha);color:var(--creme);font-size:15px;min-height:44px}
+#ini .jan{padding:26px;text-align:center;overflow:auto;width:min(560px,100%);touch-action:pan-y}
+#ini h1{font-size:clamp(38px,9vw,62px);line-height:.95;margin:0 0 6px;color:var(--ouro)}
+.teclas{display:grid;gap:6px;text-align:left;margin:16px auto;max-width:400px}
+@media(max-width:640px){#hud{gap:6px}.cx{padding:6px 9px}#grana,#prof{font-size:20px}#missao{max-width:52vw;font-size:12.5px;top:78px}#menu{top:78px}#menu button{min-width:0;font-size:14px;padding:6px 10px}#bioma,#renda{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+ <div class="cx"><div id="grana" class="num">$0</div><div id="renda"></div></div>
+ <div id="barras"><div class="barra" id="bbat"><i></i><b></b></div><div class="barra" id="bbag"><i></i><b></b></div></div>
+ <div class="cx"><div id="prof" class="num">0 m</div><div id="bioma"></div></div>
+</div>
+<div id="missao" class="cx"></div>
+<div id="menu">
+ <button data-t="loja">🛠️ Melhorias</button><button data-t="maq">🤖 Máquinas</button><button data-t="museu">🏛️ Museu</button><button data-t="elev">🛗 Elevador</button><button data-t="cfg">⚙️ Opções</button>
+</div>
+<div id="aviso" role="status"></div>
+<div id="toque"><div id="pad"><span></span><button data-k="up" aria-label="Voar">▲</button><span></span><button data-k="left" aria-label="Esquerda">◀</button><button data-k="down" aria-label="Cavar para baixo">▼</button><button data-k="right" aria-label="Direita">▶</button></div><button id="tnt" aria-label="Usar dinamite">🧨</button></div>
+<div class="tela" id="tela" hidden><div class="jan"><header><h2 id="tit"></h2><div style="display:flex;gap:12px;align-items:center"><span class="num" id="g2" style="font-size:22px;color:var(--ouro)"></span><button class="x" id="fecha" aria-label="Fechar">✕</button></div></header><div class="corpo" id="corpo"></div></div></div>
+<div class="tela" id="ini"><div class="jan">
+ <h1>MINA TYCOON</h1><div>um jogo do Théo</div>
+ <div class="teclas"><div>⬅️➡️ ou A/D: andar e cavar para os lados</div><div>⬇️ ou S: cavar para baixo</div><div>⬆️ ou W: voar com o jato</div><div>🧨 Espaço: soltar dinamite</div><div>🏠 Volte à superfície para vender tudo e recarregar</div></div>
+ <div id="volta" style="color:var(--verde);margin-bottom:12px"></div>
+ <button class="gr" id="jogar">Cavar!</button></div></div>
+<script>
+"use strict";
+const $=q=>document.querySelector(q), W=31, FIM=500, CHAO=506, CEL=3;
+const PEDRAS=[
+ ["Carvão","#33343d","#6b6d7c",5,0],["Cobre","#c8672f","#ffa56b",12,8],["Ferro","#a9a7ad","#eceaf0",30,25],
+ ["Prata","#bcd3e4","#ffffff",80,50],["Ouro","#f2ae14","#ffe884",200,85],["Ametista","#8d43d6","#d6a1ff",350,110],["Diamante","#4fd0f0","#e4fcff",600,140],
+ ["Magma","#f0400f","#ffd84a",2200,210],["Rubi","#d61f45","#ff90a5",4000,255],["Esmeralda","#11a862","#7dffbb",7000,300],["Cristal estelar","#ff4fc4","#fff3a8",12000,350],["Obsidiana","#1b1029","#a274e8",20000,400]];
+const BIOMAS=[[0,"Terra fofa","#7b4f31","#643d25"],[50,"Pedra dura","#6b6a72","#54535c"],[130,"Caverna de gelo","#4d86a8","#386a8b"],
+ [210,"Pedra vulcânica","#6b3029","#4d1f1c"],[310,"Reino dos cristais","#51378a","#3b2668"],[430,"Perto do núcleo","#8a3b14","#5e230b"]];
+const RELIQUIAS=[["🦴","Osso de dinossauro",6],["🏺","Vaso antigo",15],["🐚","Concha pré-histórica",30],["🗡️","Espada enterrada",50],
+ ["👑","Coroa do rei perdido",80],["🦖","Crânio de T-Rex",120],["🧊","Gelo que não derrete",150],["🗿","Estátua misteriosa",190],
+ ["🔥","Chama eterna",230],["🐉","Ovo de dragão",280],["🔮","Bola de cristal",330],["🛸","Nave alienígena",400]];
+const MEL={
+ broca:["⛏️","Broca","Quebra as pedras mais rápido",40,2.4,15,l=>"força "+fmt(forca(l))],
+ mochila:["🎒","Mochila","Carrega mais pedras por viagem",60,3,9,l=>MOCH[l]+" pedras"],
+ bateria:["🔋","Bateria","Fica mais tempo lá embaixo",50,2.5,12,l=>bat(l)+" de energia"],
+ jato:["🚀","Jato","Voa mais rápido",80,3,7,l=>"velocidade "+(6+l*2)],
+ luz:["🔦","Lanterna","Enxerga mais longe no escuro",70,3.5,6,l=>"alcance "+(3+l)+" blocos"]};
+const MOCH=[10,16,24,35,50,70,95,125,160,200], forca=l=>1.65**l, bat=l=>Math.round(60*1.35**l);
+const MAQ=[["🤖","Robô mineiro",1,150,0],["🛒","Carrinho de mina",6,1200,25],["🔩","Perfuratriz",35,9000,70],["🚜","Escavadeira",180,60000,130],
+ ["🛰️","Laser gigante",900,4e5,210],["🐹","Toupeira mecânica",4500,2.5e6,300],["🌋","Máquina do núcleo",20000,1.5e7,400]];
+const MISS=[["Cave 5 blocos",()=>S.cav>=5,20],["Volte à superfície e venda suas pedras",()=>S.vend>0,30],["Melhore a broca",()=>S.mel.broca>0,40],
+ ["Chegue a 15 metros",()=>S.max>=15,80],["Compre um Robô mineiro",()=>S.maq[0]>0,120],["Ache uma relíquia (bloco que brilha)",()=>S.rel.length>0,300],
+ ["Chegue a 50 metros",()=>S.max>=50,800],["Construa o elevador",()=>S.elev,600],["Tenha 5 Carrinhos de mina",()=>S.maq[1]>=5,3000],
+ ["Chegue a 130 metros: Caverna de gelo",()=>S.max>=130,15000],["Ache 5 relíquias",()=>S.rel.length>=5,40000],["Chegue a 210 metros",()=>S.max>=210,1e5],
+ ["Tenha 1 Laser gigante",()=>S.maq[4]>0,2e5],["Chegue a 310 metros",()=>S.max>=310,5e5],["Ache 9 relíquias",()=>S.rel.length>=9,1.5e6],
+ ["Encontre o Coração da Terra a 500 metros",()=>S.venceu,5e6],["Complete o museu",()=>S.rel.length>=12,2e7]];
+const CUSTO_ELEV=400, KEY="mina-tycoon-theo";
+function novo(){return{g:0,cav:0,vend:0,max:0,mel:{broca:0,mochila:0,bateria:0,jato:0,luz:0},maq:MAQ.map(()=>0),rel:[],bag:PEDRAS.map(()=>0),elev:false,tnt:2,mis:0,seed:Math.random()*1e6|0,minas:0,venceu:false,som:true,en:60,x:15.15,y:-.8,t:Date.now(),dug:""}}
+let S=novo(), dug=new Uint8Array(Math.ceil(W*CHAO/8)), jogando=false, aberta=null, zerar=0;
+function fmt(n){n=Math.floor(n);const u=[[1e15," qua"],[1e12," tri"],[1e9," bi"],[1e6," mi"],[1e4," mil",1e3]];for(const[a,s,d]of u)if(n>=a)return(n/(d||a)).toLocaleString("pt-BR",{maximumFractionDigits:n/(d||a)<100?1:0})+s;return n.toLocaleString("pt-BR")}
+const mult=()=>(1+.1*S.rel.length)*(1+S.minas), renda=()=>MAQ.reduce((a,m,i)=>a+m[2]*S.maq[i],0)*mult();
+const cMel=k=>Math.round(MEL[k][3]*MEL[k][4]**S.mel[k]), cMaq=i=>Math.round(MAQ[i][3]*1.18**S.maq[i]), cTnt=()=>30+S.max*S.max*2;
+const cheio=()=>S.bag.reduce((a,b)=>a+b,0);
+// ---------- salvar
+function salvar(){S.t=Date.now();let s="";for(const b of dug)s+=String.fromCharCode(b);S.dug=btoa(s);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function carregar(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;const n=novo();S={...n,...o,mel:{...n.mel,...o.mel}};
+ // jogos salvos de versões antigas: põe cada pedra da mochila no lugar novo
+ const lug={10:[0,1,2,3,4,5,9,8,6,10],9:[0,1,2,3,4,6,7,9,11]}[S.bag.length];if(lug){const b=PEDRAS.map(()=>0);S.bag.forEach((q,i)=>b[lug[i]]=q);S.bag=b}
+ const s=atob(S.dug||"");for(let i=0;i<s.length&&i<dug.length;i++)dug[i]=s.charCodeAt(i);
+ const seg=Math.min(7200,(Date.now()-S.t)/1000),v=seg*renda()*.5;if(seg>60&&v>=1){S.g+=v;$("#volta").textContent="Enquanto você estava fora, suas máquinas ganharam $"+fmt(v)+"!"}
+ $("#jogar").textContent="Continuar!"}catch(e){S=novo()}}
+// ---------- mundo
+function rnd(c,r,k){let h=Math.imul(c+7,374761393)^Math.imul(r+13,668265263)^Math.imul(k+S.seed,1274126177);h=Math.imul(h^h>>>13,1103515245);h=Math.imul(h^h>>>16,2246822519);return((h^h>>>15)>>>0)/4294967296}
+const foi=(c,r)=>{const i=r*W+c;return dug[i>>3]>>(i&7)&1}, marca=(c,r)=>{const i=r*W+c;dug[i>>3]|=1<<(i&7)};
+function tile(c,r){ // null = vazio
+ if(c<0||c>=W)return"parede";if(r<0)return null;if(r>=CHAO)return"parede";if(foi(c,r))return null;
+ if(r===FIM&&c===15)return"nucleo";
+ const p=rnd(c,r,1);
+ if(r>=6&&p<.009)return"reliquia";if(r>3&&p<.019)return"bau";if(r>150&&p<.065)return"lava";
+ if(p>.8){let t=0;while(t<PEDRAS.length-1&&r>=PEDRAS[t+1][4])t++;const q=rnd(c,r,2),k=q<.45?0:q<.75?1:q<.92?2:3;return Math.max(0,t-k)}
+ if(r>8&&p>.77)return null;return"terra"}
+const vida=r=>.35*(1+r/25)**2.6;
+const bioma=r=>{let b=0;while(b<5&&r>=BIOMAS[b+1][0])b++;return b};
+// ---------- som
+let ac;function som(f,d=.08,tp="square",v=.05,f2){if(!S.som)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=tp;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+const festa=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>som(f,.2,"triangle",.09),i*90));
+let avT;function aviso(t,cor="#fff1d6",ms=1900){const a=$("#aviso");a.textContent=t;a.style.color=cor;a.style.opacity=1;clearTimeout(avT);avT=setTimeout(()=>a.style.opacity=0,ms)}
+// ---------- desenho
+const cv=$("#c"),x=cv.getContext("2d");let vw,vh,dpr,T=52,cache={};
+function tam(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;T=Math.max(38,Math.min(60,Math.round(Math.min(vw/9,vh/11))));cache={}}
+addEventListener("resize",tam);
+function gema(g,cx,cy,s,a,b){g.fillStyle=a;g.beginPath();g.moveTo(cx-s*.6,cy-s);g.lineTo(cx+s*.6,cy-s);g.lineTo(cx+s,cy-s*.3);g.lineTo(cx,cy+s);g.lineTo(cx-s,cy-s*.3);g.fill();
+ g.fillStyle=b;g.beginPath();g.moveTo(cx-s*.6,cy-s);g.lineTo(cx+s*.1,cy-s);g.lineTo(cx-s*.25,cy-s*.3);g.lineTo(cx-s,cy-s*.3);g.fill();g.globalAlpha=.45;g.beginPath();g.moveTo(cx-s*.25,cy-s*.3);g.lineTo(cx+s*.4,cy-s*.3);g.lineTo(cx,cy+s);g.fill();g.globalAlpha=1}
+function bloco(t,b,v){const k=t+"|"+b+"|"+v;if(cache[k])return cache[k];const n=Math.ceil(T*dpr),o=document.createElement("canvas");o.width=o.height=n;const g=o.getContext("2d");
+ const R=i=>rnd(v*31+i,b*17+3,9),[, ,a,e]=BIOMAS[b];g.fillStyle=t==="parede"?"#1d1512":a;g.fillRect(0,0,n,n);
+ g.fillStyle=t==="parede"?"#2b201b":e;for(let i=0;i<6;i++){const s=n*(.06+R(i)*.13);g.beginPath();g.ellipse(R(i+10)*n,R(i+20)*n,s*1.3,s,R(i)*3,0,7);g.fill()}
+ g.fillStyle="#ffffff14";g.fillRect(0,0,n,n*.06);g.fillStyle="#00000030";g.fillRect(0,n*.93,n,n*.07);g.fillRect(n*.95,0,n*.05,n);
+ if(typeof t==="number"){const[, c1,c2]=PEDRAS[t];gema(g,n*.36,n*.4,n*.17,c1,c2);gema(g,n*.67,n*.6,n*.2,c1,c2);gema(g,n*.3,n*.76,n*.1,c1,c2)}
+ if(t==="lava"){g.fillStyle="#ff5a14";g.beginPath();g.roundRect(n*.1,n*.1,n*.8,n*.8,n*.2);g.fill();g.fillStyle="#ffd23f";[[.35,.35,.13],[.65,.55,.16],[.38,.72,.08]].forEach(q=>{g.beginPath();g.arc(q[0]*n,q[1]*n,q[2]*n,0,7);g.fill()})}
+ if(t==="bau"){g.fillStyle="#9a5b22";g.fillRect(n*.18,n*.3,n*.64,n*.48);g.fillStyle="#c87d33";g.fillRect(n*.18,n*.3,n*.64,n*.17);g.fillStyle="#ffc531";g.fillRect(n*.18,n*.46,n*.64,n*.05);g.fillRect(n*.44,n*.42,n*.12,n*.16)}
+ if(t==="reliquia"||t==="nucleo"){const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,"#fff");q.addColorStop(.4,t==="nucleo"?"#ff4a3c":"#ffe45c");q.addColorStop(1,"transparent");g.fillStyle=q;g.fillRect(0,0,n,n);g.font=`${n*.5}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#3b2100";g.fillText(t==="nucleo"?"❤️":"?",n/2,n*.54)}
+ return cache[k]=o}
+// ---------- jogador
+const P={w:.7,h:.8,vx:0,vy:0,dir:1,mira:null,prog:0,folga:0,chao:false,cx:0,cy:0},K={};let part=[],txt=[],treme=0,tempo=0,camY=0,camX=0,salvo=0,ui=0,somT=0,venda=true,avisouBat=false;
+const solido=(px,py)=>{for(let r=Math.floor(py);r<=Math.floor(py+P.h-1e-4);r++)for(let c=Math.floor(px);c<=Math.floor(px+P.w-1e-4);c++)if(tile(c,r)!==null)return true;return false};
+function lascas(c,r,cor,n=10){for(let i=0;i<n;i++)part.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6,t:.6,cor})}
+function flutua(s,cor){txt.push({x:S.x+.35,y:S.y-.2-txt.filter(q=>q.t>.9).length*.45,s,cor,t:1.3})}
+function guarda(t){if(cheio()<MOCH[S.mel.mochila]){S.bag[t]++;flutua("+ "+PEDRAS[t][0],PEDRAS[t][2]);som(500+t*70,.12,"triangle",.08);return}
+ const m=S.bag.findIndex(n=>n>0);if(m>=0&&m<t){S.bag[m]--;S.bag[t]++;flutua("Trocou "+PEDRAS[m][0]+" por "+PEDRAS[t][0],PEDRAS[t][2])}else flutua("Mochila cheia!","#ff9d8f")}
+function quebra(c,r,boom){const t=tile(c,r);if(t===null||t==="parede")return;if(boom&&t==="nucleo")return;marca(c,r);S.cav++;lascas(c,r,BIOMAS[bioma(r)][2],boom?4:10);
+ if(typeof t==="number")guarda(t);
+ else if(t==="lava"){if(!boom){S.en-=bat(S.mel.bateria)*.12;treme=.3;flutua("Lava! -energia","#ff8a3c");som(160,.3,"sawtooth",.08,50)}lascas(c,r,"#ff8a1f",12)}
+ else if(t==="bau"){const v=Math.round((40+r*r*1.5)*mult());S.g+=v;flutua("Baú! +$"+fmt(v),"#ffc531");festa()}
+ else if(t==="reliquia"){const d=RELIQUIAS.map((q,i)=>i).filter(i=>RELIQUIAS[i][2]<=r&&!S.rel.includes(i));lascas(c,r,"#ffe45c",25);festa();
+  if(d.length){const i=d[Math.random()*d.length|0];S.rel.push(i);aviso(RELIQUIAS[i][0]+" Relíquia: "+RELIQUIAS[i][1]+"! +10% de dinheiro","#ffe45c",3500)}
+  else{const v=Math.round((40+r*r*4)*mult());S.g+=v;aviso("Tesouro brilhante! +$"+fmt(v),"#ffe45c")}}
+ else if(t==="nucleo")vitoria()}
+function dinamite(){if(!jogando||aberta)return;if(S.y<-.5&&!P.chao)return;if(S.tnt<1){aviso("Sem dinamite! Compre em Melhorias.");return}S.tnt--;const c=Math.floor(S.x+.35),r=Math.floor(S.y+.4);treme=.7;som(120,.5,"sawtooth",.15,30);
+ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(a*a+b*b<7)quebra(c+a,r+b,true);for(let i=0;i<40;i++)part.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*18,vy:(Math.random()-.5)*18,t:.7,cor:i%2?"#ffc531":"#ff6a1f"})}
+function vender(){const v=S.bag.reduce((a,n,i)=>a+n*PEDRAS[i][3],0)*mult();if(v>0){S.g+=v;S.vend+=v;S.bag=PEDRAS.map(()=>0);aviso("Vendeu tudo por $"+fmt(v)+"!","#ffc531");festa()}}
+function casa(){let c=15;for(let d=0;d<16;d++){if(tile(15+d,0)!==null){c=15+d;break}if(tile(15-d,0)!==null){c=15-d;break}}S.x=c+.15;S.en=bat(S.mel.bateria);S.y=-.8;P.vx=P.vy=0;P.prog=0;P.mira=null}
+function perto(v,a,d){return Math.abs(v-a)<=d?a:v+Math.sign(a-v)*d}
+function passo(dt){
+ tempo+=dt;S.g+=renda()*dt;
+ const liv=jogando&&!aberta,L=liv&&K.left,Ri=liv&&K.right,U=liv&&K.up,D=liv&&K.down;
+ const c=Math.floor(S.x+P.w/2),r=Math.floor(S.y+P.h/2);let alvo=null;
+ const vel=5.5,mx=(Ri?1:0)-(L?1:0);if(mx)P.dir=mx;P.vx=mx*vel;
+ if(D&&!U&&!mx){const rr=Math.floor(S.y+P.h+.05);if(P.chao){const nx=perto(S.x,c+.5-P.w/2,dt*4);if(!solido(nx,S.y))S.x=nx;if(tile(c,rr)!==null)alvo=[c,rr]}}
+ if(U)P.vy=Math.max(P.vy-45*dt,-(6+S.mel.jato*2));else P.vy=Math.min(P.vy+26*dt,15);
+ // horizontal
+ let nx=S.x+P.vx*dt;if(mx&&solido(nx,S.y)){const cc=c+mx;if(tile(cc,r)!==null)alvo=[cc,r];else{const ny=perto(S.y,r+1-P.h,dt*5);if(!solido(S.x,ny))S.y=ny}
+  const enc=mx>0?c+1-P.w-1e-3:c+1e-3;if(!solido(enc,S.y)&&Math.abs(enc-S.x)<.4)S.x=enc}else S.x=nx;
+ // vertical
+ let ny=S.y+P.vy*dt;P.chao=false;if(solido(S.x,ny)){if(P.vy>=0){P.chao=true;const e=Math.floor(ny+P.h)-P.h-1e-3;if(!solido(S.x,e))S.y=e;P.vy=0}
+   else{P.vy=0;const rc=Math.floor(S.y-.06);if(tile(c,rc)===null){const ax=perto(S.x,c+.5-P.w/2,dt*4);if(!solido(ax,S.y))S.x=ax}else if(!mx)alvo=[c,rc]}}else S.y=ny;
+ if(P.vy>=0&&solido(S.x,S.y+.02))P.chao=true;
+ if(S.y<-5){S.y=-5;P.vy=0}
+ // cavar
+ if(alvo&&tile(...alvo)!=="parede"){P.folga=0;if(!P.mira||P.mira[0]!==alvo[0]||P.mira[1]!==alvo[1]){P.mira=alvo;P.prog=0}
+  const h=vida(alvo[1]);P.prog+=dt*forca(S.mel.broca)/h;somT-=dt;if(somT<0){som(90+Math.random()*50,.05,"sawtooth",.025);somT=.09}
+  if(Math.random()<dt*20)lascas(...alvo,BIOMAS[bioma(alvo[1])][3],1);
+  if(h/forca(S.mel.broca)>4&&P.prog<.1)aviso("Pedra muito dura! Melhore a broca.","#ffb199",900);
+  if(P.prog>=1){quebra(...alvo);S.en-=1;P.mira=null;P.prog=0}}else{P.folga+=dt;if(P.folga>.2){P.mira=null;P.prog=0}}
+ const m=Math.max(0,Math.floor(S.y+P.h)),cap=bat(S.mel.bateria);
+ if(S.y>.3){if(U)S.en-=.5*dt;if(mx)S.en-=.15*dt;venda=false}
+ else if(S.y<-.3){if(!venda){vender();venda=true;salvar()}S.en=Math.min(cap,S.en+cap*dt*1.5);avisouBat=false}
+ if(m>S.max){const b=bioma(S.max);S.max=m;if(bioma(m)!==b){aviso("Nova camada: "+BIOMAS[bioma(m)][1]+"!","#ffe45c",3000);festa()}}
+ if(S.en<cap*.25&&!avisouBat&&S.y>.3){avisouBat=true;aviso("Bateria acabando! Suba logo!","#ff8a7a",2500);som(300,.3,"square",.07,200)}
+ if(S.en<=0){S.bag=S.bag.map(n=>Math.floor(n/2));casa();vender();venda=true;aviso("A bateria acabou! O resgate salvou você, mas metade das pedras caiu.","#ff9d8f",3800);K.up=K.down=K.left=K.right=false}
+ const q=MISS[S.mis];if(q&&q[1]()){S.g+=q[2];S.mis++;aviso("Missão completa! +$"+fmt(q[2]),"#5fd068",2600);festa()}
+ for(const p of part){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=18*dt;p.t-=dt}part=part.filter(p=>p.t>0);for(const p of txt){p.y-=dt*.9;p.t-=dt}txt=txt.filter(p=>p.t>0);treme=Math.max(0,treme-dt);
+ salvo+=dt;if(salvo>5){salvo=0;salvar()}ui-=dt;if(ui<0){ui=.12;hud()}}
+function hud(){$("#grana").textContent="$"+fmt(S.g);$("#renda").textContent=renda()?"+$"+(renda()<100?renda().toLocaleString("pt-BR",{maximumFractionDigits:1}):fmt(renda()))+" por segundo":"sem máquinas ainda";
+ const m=Math.max(0,Math.floor(S.y+P.h));$("#prof").textContent=m+" m";$("#bioma").textContent=m?BIOMAS[bioma(m)][1]:"Superfície";
+ const cap=bat(S.mel.bateria),e=Math.max(0,S.en/cap),n=cheio(),mc=MOCH[S.mel.mochila];$("#bbat i").style.width=e*100+"%";$("#bbat i").style.background=e<.25?"var(--verm)":"";$("#bbat b").textContent="🔋 "+Math.ceil(S.en)+" / "+cap;
+ $("#bbag i").style.width=n/mc*100+"%";$("#bbag b").textContent="🎒 "+n+" / "+mc;$("#tnt").textContent="🧨"+S.tnt;
+ const q=MISS[S.mis],h=q?`<small>Missão ${S.mis+1} de ${MISS.length}</small>${q[0]}`:"<small>Todas as missões completas!</small>Você é o rei da mina";if($("#missao")._h!==h)$("#missao").innerHTML=$("#missao")._h=h;
+ $('[data-t=loja]').classList.toggle("brilha",Object.keys(MEL).some(k=>S.mel[k]<MEL[k][5]&&S.g>=cMel(k)));$('[data-t=maq]').classList.toggle("brilha",MAQ.some((a,i)=>S.max>=a[4]&&S.g>=cMaq(i)));$('[data-t=elev]').classList.toggle("brilha",!S.elev&&S.g>=CUSTO_ELEV);
+ if(aberta){$("#g2").textContent="$"+fmt(S.g);document.querySelectorAll("#corpo [data-c]").forEach(b=>b.disabled=S.g<+b.dataset.c)}}
+function emoji(e,ex,ey,s){x.font=`${s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#000";x.fillText(e,ex,ey)}
+function casinha(px,py,w,h,cor,teto,nome){x.fillStyle=cor;x.fillRect(px,py-h,w,h);x.fillStyle=teto;x.beginPath();x.moveTo(px-T*.2,py-h);x.lineTo(px+w/2,py-h-T*.7);x.lineTo(px+w+T*.2,py-h);x.fill();x.fillStyle="#3a2115";x.fillRect(px+w*.4,py-T*.75,w*.2,T*.75);
+ x.fillStyle="#ffe9a8";x.fillRect(px+w*.1,py-T*.75,w*.2,T*.35);x.fillRect(px+w*.7,py-T*.75,w*.2,T*.35);x.fillStyle="#2b1b17";x.fillRect(px+w*.05,py-h+T*.06,w*.9,T*.42);x.fillStyle="#ffc531";x.font=`${T*.3}px "Lilita One",Impact,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(nome,px+w/2,py-h+T*.28)}
+function desenha(){
+ x.setTransform(dpr,0,0,dpr,0,0);const lw=W*T;camX=lw<vw?-(vw-lw)/2:Math.max(0,Math.min(lw-vw,(S.x+.35)*T-vw/2));camY=(S.y+.4)*T-vh*.52;
+ let ox=-camX,oy=-camY;if(treme){ox+=(Math.random()-.5)*treme*22;oy+=(Math.random()-.5)*treme*22}
+ const g=x.createLinearGradient(0,oy-vh*.7,0,oy);g.addColorStop(0,"#2d8fd6");g.addColorStop(.7,"#9bdcf5");g.addColorStop(1,"#ffe3b0");x.fillStyle=g;x.fillRect(0,0,vw,vh);
+ if(oy>0){x.fillStyle="#fff3b0";x.beginPath();x.arc(vw*.75,oy-vh*.38,T*.7,0,7);x.fill();
+  x.fillStyle="#ffffffd0";for(let i=0;i<5;i++){const a=((i*331+tempo*9)%(vw+240))-120,b=oy-vh*(.2+.07*(i*3%4));x.beginPath();x.ellipse(a,b,T*.9,T*.25,0,0,7);x.ellipse(a+T*.2,b-T*.2,T*.45,T*.3,0,0,7);x.fill()}
+  x.fillStyle="#6fae8f";x.beginPath();x.moveTo(0,oy);for(let i=0;i<=12;i++)x.lineTo(i*vw/12,oy-T*(i%2?2.4:1.1)-T*rnd(i,1,5));x.lineTo(vw,oy);x.fill();
+  casinha(ox+T*8,oy,T*3.2,T*1.8,"#c95f3c","#7f2f20","VENDE TUDO");casinha(ox+T*20,oy,T*3.2,T*1.8,"#d9c8a4","#6d5a8e","MUSEU");
+  if(S.elev){x.fillStyle="#5d6470";x.fillRect(ox+T*CEL,oy-T*2.6,T*.14,T*2.6);x.fillRect(ox+T*(CEL+.86),oy-T*2.6,T*.14,T*2.6);x.fillRect(ox+T*(CEL-.15),oy-T*2.7,T*1.3,T*.25);x.fillStyle="#ffc531";x.fillRect(ox+T*(CEL+.2),oy-T*1.05,T*.6,T*1.05)}
+  const on=[5.3,6.7,12.4,17.6,19,24.6,26.7];MAQ.forEach((a,i)=>{if(!S.maq[i])return;const s=T*(i>2?1.1:.8),b=Math.abs(Math.sin(tempo*4+i))*T*.09;emoji(a[0],ox+on[i]*T,oy-T*.12-b,s);x.fillStyle="#2b1b17";x.font=`${T*.27}px "Lilita One",Impact,sans-serif`;x.textAlign="center";x.fillText("x"+S.maq[i],ox+on[i]*T,oy-T*1.4)})
+ }
+ const r0=Math.max(0,Math.floor(camY/T)-1),r1=Math.ceil((camY+vh)/T)+1,c0=Math.floor(camX/T)-1,c1=Math.ceil((camX+vw)/T)+1;
+ for(let r=r0;r<=r1;r++){const b=bioma(r);x.fillStyle=BIOMAS[b][3];x.fillRect(0,Math.floor(oy+r*T),vw,T+1);x.fillStyle="#00000080";x.fillRect(0,Math.floor(oy+r*T),vw,T+1);
+  for(let c=c0;c<=c1;c++){const t=tile(c,r);if(t===null)continue;x.drawImage(bloco(t,b,(c*7+r*13&7)),Math.floor(ox+c*T),Math.floor(oy+r*T),T+1,T+1);
+   if(r===0){x.fillStyle="#55b04a";x.fillRect(Math.floor(ox+c*T),oy-2,T+1,T*.2)}
+   if((t==="reliquia"||t==="nucleo")){const p=.5+.5*Math.sin(tempo*4+c);x.strokeStyle=`rgba(255,240,150,${p})`;x.lineWidth=3;x.strokeRect(ox+c*T+3,oy+r*T+3,T-6,T-6)}}}
+ if(P.mira){const[c,r]=P.mira;x.strokeStyle="#000b";x.lineWidth=2.5;x.beginPath();const n=Math.ceil(P.prog*6);for(let i=0;i<n;i++){const a=i*1.05+c;x.moveTo(ox+(c+.5)*T,oy+(r+.5)*T);x.lineTo(ox+(c+.5+Math.cos(a)*.3)*T,oy+(r+.5+Math.sin(a)*.25)*T);x.lineTo(ox+(c+.5+Math.cos(a+.3)*.47)*T,oy+(r+.5+Math.sin(a+.3)*.47)*T)}x.stroke()}
+ // mineiro
+ const px=ox+(S.x+.35)*T,py=oy+(S.y+.8)*T,cavBaixo=P.mira&&P.mira[1]>S.y+P.h-.1,cavCima=P.mira&&P.mira[1]<S.y-.05,an=P.vx&&P.chao?Math.sin(tempo*16)*.12:0,tr=P.mira?(Math.random()-.5)*T*.05:0;
+ x.save();x.translate(px+tr,py);x.scale(P.dir*T,T);
+ if(jogando&&!aberta&&K.up){x.fillStyle="#ffb52e";x.beginPath();x.moveTo(-.36,-.18);x.lineTo(-.18,-.18);x.lineTo(-.27,.05+Math.random()*.22);x.fill()}
+ x.fillStyle="#8b939e";x.beginPath();x.roundRect(-.37,-.5,.2,.34,.06);x.fill();
+ x.fillStyle="#27324f";x.fillRect(-.17+an,-.18,.13,.18);x.fillRect(.05-an,-.18,.13,.18);
+ x.fillStyle="#2f6fd0";x.beginPath();x.roundRect(-.22,-.45,.45,.31,.08);x.fill();x.fillStyle="#ffc531";x.fillRect(-.22,-.3,.45,.05);
+ x.fillStyle="#f3bd90";x.beginPath();x.roundRect(-.18,-.68,.4,.27,.1);x.fill();x.fillStyle="#22160f";x.beginPath();x.arc(.1,-.56,.032,0,7);x.arc(.19,-.56,.028,0,7);x.fill();
+ x.fillStyle="#ffc531";x.beginPath();x.arc(.01,-.64,.23,Math.PI,0);x.fill();x.fillRect(-.22,-.66,.52,.06);x.fillStyle="#fff";x.beginPath();x.arc(.18,-.74,.065,0,7);x.fill();
+ x.translate(.12,-.28);x.rotate(cavBaixo?Math.PI/2:cavCima?-Math.PI/2:0);x.fillStyle="#59616e";x.fillRect(-.05,-.08,.2,.16);x.fillStyle="#dfe5ec";const gi=P.mira?Math.sin(tempo*50)*.03:0;x.beginPath();x.moveTo(.15,-.11+gi);x.lineTo(.42,0);x.lineTo(.15,.11-gi);x.fill();x.restore();
+ // escuro
+ const f=Math.min(.95,Math.max(0,(S.y-1)/12));if(f>0){const l=(3+S.mel.luz)*T,q=x.createRadialGradient(px,py-T*.4,l*.45,px,py-T*.4,l*1.35);q.addColorStop(0,"rgba(8,4,3,0)");q.addColorStop(1,`rgba(8,4,3,${f})`);x.fillStyle=q;x.fillRect(0,Math.max(0,oy),vw,vh)}
+ for(const p of part){x.fillStyle=p.cor;const s=T*.12*Math.min(1,p.t*3);x.fillRect(ox+p.x*T-s/2,oy+p.y*T-s/2,s,s)}
+ x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";for(const p of txt){x.globalAlpha=Math.min(1,p.t*2);x.font=`20px "Lilita One",Impact,sans-serif`;x.lineWidth=5;x.strokeStyle="#1a0f0b";x.strokeText(p.s,ox+p.x*T,oy+p.y*T);x.fillStyle=p.cor;x.fillText(p.s,ox+p.x*T,oy+p.y*T)}x.globalAlpha=1}
+// ---------- janelas
+const item=(e,n,d,b,cl="")=>`<div class="it ${cl}"><div class="em">${e}</div><div><b>${n}</b><p>${d}</p></div>${b}</div>`;
+function abre(t){if(!jogando)return;aberta=t;for(const k in K)K[k]=false;$("#tela").hidden=false;let h="",ti="";
+ if(t==="loja"){ti="Melhorias";for(const k in MEL){const a=MEL[k],l=S.mel[k],mx=l>=a[5];h+=item(a[0],a[1]+" nível "+(l+1),a[2]+".<br>"+a[6](l)+(mx?"":" ➜ "+a[6](l+1)),mx?"<button disabled>Nível máximo!</button>":`<button data-a="mel:${k}" data-c="${cMel(k)}">$${fmt(cMel(k))}</button>`)}
+  h+=item("🧨","Dinamite (você tem "+S.tnt+")","Explode tudo em volta e guarda as pedras.",`<button data-a="tnt" data-c="${cTnt()}">$${fmt(cTnt())}</button>`)}
+ if(t==="maq"){ti="Máquinas";h=`<div class="larga">As máquinas ganham dinheiro sozinhas, até com o jogo fechado (metade do valor, por até 2 horas).</div>`;MAQ.forEach((a,i)=>{const ok=S.max>=a[4];h+=ok?item(a[0],a[1]+" x"+S.maq[i],"Cada uma ganha $"+fmt(a[2]*mult())+" por segundo.",`<button data-a="maq:${i}" data-c="${cMaq(i)}">$${fmt(cMaq(i))}</button>`):item("🔒","Máquina secreta","Chegue a "+a[4]+" metros para liberar.","")})}
+ if(t==="museu"){ti="Museu: "+S.rel.length+" de "+RELIQUIAS.length;h=`<div class="larga">Procure blocos que brilham com um "?". Cada relíquia dá +10% de dinheiro para sempre.</div>`;RELIQUIAS.forEach((a,i)=>h+=S.rel.includes(i)?item(a[0],a[1],"Encontrada! +10%",""):item("❓","Relíquia perdida","A partir de "+a[2]+" metros.",""))
+  h+=`<div class="larga"><b>Pedras e seus preços</b></div>`;PEDRAS.forEach(a=>{const v=S.max>=a[4];h+=item(`<span style="color:${v?a[1]:"#5b4035"};text-shadow:0 0 2px #fff">◆</span>`,v?a[0]:"???",v?"Vale $"+fmt(a[3]*mult()):"A partir de "+a[4]+" metros.","")})}
+ if(t==="elev"){ti="Elevador";if(!S.elev)h=item("🛗","Construir o elevador","Leva você para a superfície na hora e desce até as paradas, uma a cada 50 metros.",`<button data-a="elev" data-c="${CUSTO_ELEV}">$${CUSTO_ELEV}</button>`,"larga");
+  else{h=item("🏠","Superfície","Vender tudo e recarregar.",'<button data-a="ir:0">Subir</button>');for(let m=50;m<=Math.min(450,S.max);m+=50)h+=item("⬇️",m+" metros",BIOMAS[bioma(m)][1],`<button data-a="ir:${m}">Ir</button>`);if(S.max<50)h+=`<div class="larga">A primeira parada abre quando você chegar a 50 metros.</div>`}}
+ if(t==="cfg"){ti="Opções";h=item(S.som?"🔊":"🔇","Som",S.som?"Ligado":"Desligado",'<button data-a="som">Trocar</button>');h+=item("📊","Seus números",`Recorde: ${S.max} m. Blocos cavados: ${fmt(S.cav)}. Minas completas: ${S.minas}.`,"");
+  if(S.venceu)h+=item("🌍","Abrir uma mina nova",`Começa do zero numa mina diferente, mas ganha ${S.minas+2}x mais dinheiro e guarda o museu.`,'<button data-a="nova">Abrir mina nova</button>');
+  h+=item("🗑️","Apagar tudo","Perde o jogo inteiro, sem volta.",`<button data-a="zera">${zerar?"Aperte de novo para apagar":"Apagar"}</button>`)}
+ if(t==="fim"){ti="Você chegou ao Coração da Terra!";h=`<div class="larga" style="text-align:center;font-size:18px"><div style="font-size:80px">❤️‍🔥</div>500 metros! Você é o maior mineiro do mundo, dono de uma mina gigante.<br><br>Pode continuar jogando aqui ou abrir uma mina nova que rende ${S.minas+2}x em Opções.<br><br><button class="gr" data-a="fecha">Continuar</button></div>`}
+ $("#tit").textContent=ti;$("#corpo").innerHTML=h;hud()}
+function fecha(){aberta=null;zerar=0;$("#tela").hidden=true}
+function vitoria(){S.venceu=true;treme=1.2;festa();setTimeout(festa,500);for(let i=0;i<120;i++)part.push({x:S.x,y:S.y,vx:(Math.random()-.5)*24,vy:-Math.random()*20,t:2,cor:["#ffc531","#ff4fc4","#54c7f5","#5fd068"][i%4]});abre("fim");salvar()}
+function paga(v){if(S.g<v)return false;S.g-=v;som(700,.1,"triangle",.09,1100);return true}
+function acao(a){const[n,v]=a.split(":");
+ if(n==="mel"&&S.mel[v]<MEL[v][5]&&paga(cMel(v))){S.mel[v]++;if(v==="bateria")S.en+=bat(S.mel[v])-bat(S.mel[v]-1)}
+ if(n==="maq"&&S.max>=MAQ[v][4]&&paga(cMaq(+v)))S.maq[v]++;
+ if(n==="tnt"&&paga(cTnt()))S.tnt++;
+ if(n==="elev"&&!S.elev&&paga(CUSTO_ELEV)){S.elev=true;festa()}
+ if(n==="som")S.som=!S.som;
+ if(n==="ir"){fecha();som(200,.5,"sine",.1,v>0?80:600);if(+v){for(let r=v-2;r<v;r++)for(let c=CEL-1;c<=CEL+1;c++)marca(c,r);S.x=CEL+.15;S.y=v-.81;P.vy=0;venda=false}else{casa()}return}
+ if(n==="nova"){const o=S;S=novo();S.minas=o.minas+1;S.rel=o.rel;S.som=o.som;S.mis=o.mis;dug.fill(0);cache={};fecha();aviso("Mina nova! Tudo rende "+(S.minas+1)+"x","#ffe45c",3000);salvar();return}
+ if(n==="zera"){if(!zerar){zerar=1;abre("cfg");return}S=novo();dug.fill(0);cache={};fecha();salvar();aviso("Jogo novo!");return}
+ if(n==="fecha")return fecha();
+ salvar();abre(aberta)}
+$("#corpo").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)acao(b.dataset.a)});
+$("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){b.blur();abre(b.dataset.t)}});$("#fecha").onclick=fecha;$("#tela").addEventListener("click",e=>{if(e.target.id==="tela")fecha()});
+const TEC={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down"};
+addEventListener("keydown",e=>{if(e.code==="Escape"&&aberta)return fecha();if(!jogando||aberta)return;if(TEC[e.code]){K[TEC[e.code]]=true;e.preventDefault()}if(e.code==="Space"){e.preventDefault();if(!e.repeat)dinamite()}});
+addEventListener("keyup",e=>{if(TEC[e.code])K[TEC[e.code]]=false});addEventListener("blur",()=>{for(const k in K)K[k]=false});
+document.querySelectorAll("[data-k]").forEach(b=>{const s=v=>e=>{e.preventDefault();K[b.dataset.k]=v;b.classList.toggle("on",v)};b.addEventListener("pointerdown",e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}s(true)(e)});["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,s(false)))});
+$("#tnt").onclick=dinamite;addEventListener("contextmenu",e=>e.preventDefault());
+$("#jogar").onclick=()=>{jogando=true;$("#ini").hidden=true;$("#jogar").blur();som(400,.1,"triangle",.08)};
+addEventListener("pagehide",salvar);document.addEventListener("visibilitychange",()=>{if(document.hidden)salvar();else{const s=Math.min(7200,(Date.now()-S.t)/1000);if(s>2)S.g+=s*renda()*.5}});
+carregar();tam();hud();let ult=performance.now();
+// passo sempre igual: o jogo funciona do mesmo jeito em tela de 60, 144 ou 240 Hz
+const PASSO=1/120;let sobra=0;function quadro(d){sobra+=Math.min(.1,Math.max(0,d||0));while(sobra>=PASSO){passo(PASSO);sobra-=PASSO}}
+(function loop(t){quadro((t-ult)/1000);ult=t;desenha();requestAnimationFrame(loop)})(ult);
+</script>
+</body>
+</html>
